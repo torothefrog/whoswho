@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const ui = Object.fromEntries(['setup','step','step-count','hint','action','copy','paste','reply','use-reply','reset','play','field','mine','theirs','connected','leave','feedback'].map((id) => [id,$(id)]));
+const ui = Object.fromEntries(['setup','step','step-count','hint','pair-qr','pair-code','pair-caption','action','copy','paste','reply','use-reply','reset','play','field','mine','theirs','connected','leave','feedback'].map((id) => [id,$(id)]));
 const page = new URL(location.pathname, location.origin);
 const inbox = typeof BroadcastChannel === 'function' ? new BroadcastChannel(`whoswho-v1:${page.pathname}`) : null;
 const iceServers = [];
@@ -8,12 +8,68 @@ let session = null;
 let shareURL = '';
 let action = startHost;
 let lastMove = 0;
+let qrGeneration = 0;
+
+function clearPairQR() {
+  qrGeneration++;
+  ui['pair-qr'].hidden = true;
+  ui['pair-code'].replaceChildren();
+  ui['pair-caption'].textContent = '';
+}
+async function showPairQR(link, kind) {
+  const generation = qrGeneration;
+  try {
+    const {qrcode} = await import('./vendor/qrcode-generator.mjs');
+    if (generation !== qrGeneration) return;
+    const qr = qrcode(0, 'M');
+    qr.addData(link, 'Byte');
+    qr.make();
+    const size = qr.getModuleCount();
+    const quiet = 4;
+    const extent = size + 2 * quiet;
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${extent} ${extent}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `${kind === 'invite' ? 'Invite' : 'Reply'} QR code`);
+    svg.setAttribute('shape-rendering', 'crispEdges');
+    const background = document.createElementNS(ns, 'rect');
+    background.setAttribute('width', extent);
+    background.setAttribute('height', extent);
+    background.setAttribute('fill', '#fff');
+    const modules = document.createElementNS(ns, 'path');
+    const runs = [];
+    for (let row = 0; row < size; row++) {
+      for (let col = 0; col < size;) {
+        if (!qr.isDark(row,col)) { col++; continue; }
+        const start = col++;
+        while (col < size && qr.isDark(row,col)) col++;
+        const len = col - start;
+        runs.push(`M${start + quiet} ${row + quiet}h${len}v1h-${len}z`);
+      }
+    }
+    modules.setAttribute('d', runs.join(''));
+    modules.setAttribute('fill', '#000');
+    svg.append(background, modules);
+    ui['pair-code'].replaceChildren(svg);
+    ui['pair-caption'].textContent = kind === 'invite'
+      ? 'Scan with the second phone.'
+      : 'Scan with the first phone and open in the same browser as the invite.';
+    ui['pair-qr'].hidden = false;
+  } catch {
+    if (generation === qrGeneration) {
+      ui['pair-caption'].textContent = 'QR code unavailable. Use Share or Copy link below.';
+      ui['pair-qr'].hidden = false;
+    }
+  }
+}
 
 function feedback(text = '') {
   ui.feedback.hidden = !text;
   ui.feedback.textContent = text;
 }
 function step(title, count, hint, label, handler, {share = false, paste = false, reset = true, disabled = false} = {}) {
+  clearPairQR();
   ui.setup.hidden = false;
   ui.play.hidden = true;
   ui.step.textContent = title;
@@ -42,7 +98,7 @@ function home() {
   lastMove = 0;
   feedback();
   ui.reply.value = '';
-  step('Play together', 1, 'Put both phones on the same Wi-Fi. One player starts, then sends an invite to the other.', 'Make invite', startHost, {reset:false});
+  step('Play together', 1, 'Put both phones on the same Wi-Fi. One player makes an invite for the other.', 'Make invite', startHost, {reset:false});
 }
 function fail(text) {
   stop();
@@ -107,6 +163,7 @@ function fromFragment(url) {
   return decode(token);
 }
 function connectUI(active) {
+  clearPairQR();
   ui.setup.hidden = true;
   ui.play.hidden = false;
   ui.connected.textContent = '2 players';
@@ -179,7 +236,8 @@ async function startHost() {
     const link = await makeLink(active);
     if (session !== active) return;
     shareURL = link;
-    step('Send the invite',2,'Send the link to the other phone. Keep this tab open. When you get a reply link, tap it on this phone or paste it below.', 'Share invite', share, {share:true,paste:true});
+    step('Send the invite',2,'Keep this tab open. Open the reply in this browser or paste the reply link below.', 'Share invite', share, {share:true,paste:true});
+    void showPairQR(link, 'invite');
   } catch { if (!active || session === active) fail('Could not make an invite. Check Wi-Fi and try again.'); }
 }
 async function startGuest(offer) {
@@ -195,7 +253,8 @@ async function startGuest(offer) {
     const link = await makeLink(active);
     if (session !== active || active.channel?.readyState === 'open') return;
     shareURL = link;
-    step('Send the reply',3,'Send this link back to the first phone. Keep this tab open. The field appears when your friend opens it.', 'Share reply', share, {share:true});
+    step('Send the reply',3,'Keep this tab open. The field appears when the first phone opens the reply.', 'Share reply', share, {share:true});
+    void showPairQR(link, 'reply');
   } catch { if (!active || session === active) fail('Could not join this invite. Ask the other player to make a new one.'); }
 }
 async function accept(answer) {
@@ -223,7 +282,7 @@ async function readLink() {
     const link = await fromFragment(incoming);
     if (link.type === 'offer') {
       if (session) { feedback('Leave the current game before opening another invite.'); return; }
-      step('You’re invited',2,'Join on the same Wi-Fi, then send one reply link back.','Join friend',() => startGuest(link));
+      step('You’re invited',2,'Join on the same Wi-Fi, then show the reply code to the first phone or share its link.','Join friend',() => startGuest(link));
       return;
     }
     if (await accept(link)) return;

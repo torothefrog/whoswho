@@ -18,7 +18,11 @@
   </header>
   <section class="setup" id="setup" aria-labelledby="step">
     <div class="setup-top"><h2 id="step">Play together</h2><span class="badge" id="step-count">1 / 3</span></div>
-    <p id="hint">Put both phones on the same Wi-Fi. One player starts, then sends an invite to the other.</p>
+    <p id="hint">Put both phones on the same Wi-Fi. One player makes an invite for the other.</p>
+    <figure id="pair-qr" hidden>
+      <div id="pair-code"></div>
+      <figcaption id="pair-caption"></figcaption>
+    </figure>
     <button class="primary" id="action" type="button">Make invite</button>
     <button class="secondary" id="copy" type="button" hidden>Copy link</button>
     <details id="paste" hidden>
