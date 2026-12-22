@@ -16,7 +16,8 @@ h2{font-size:clamp(1.15rem,5vw,1.48rem);margin:0;line-height:1.15;letter-spacing
 .good{background:#d9edda;color:#205039}
 #hint,.play-tip{color:var(--muted);margin:.6rem 0 1rem}
 #pair-qr{margin:0 auto 1rem;padding:.7rem;background:#edf2e4;border:1px solid var(--line);border-radius:14px;text-align:center}
-#pair-code svg{display:block;width:min(100%,17rem);height:auto;aspect-ratio:1;margin:0 auto .6rem;background:white}
+#pair-code{max-width:17rem;margin-inline:auto}
+#pair-code svg{display:block;width:100%;height:auto;aspect-ratio:1;margin:0 auto .6rem;background:white}
 #pair-caption{color:var(--muted);font-size:.88rem;line-height:1.35}
 button{display:block;width:100%;min-height:48px;border-radius:12px;border:1px solid transparent;font:inherit;font-weight:800;cursor:pointer;padding:.55rem .8rem}
 button:disabled{opacity:.65;cursor:wait}.primary{background:var(--mint);color:white}.secondary{border-color:#afc3a9;background:#edf2e4;color:var(--ink);margin-top:.5rem}

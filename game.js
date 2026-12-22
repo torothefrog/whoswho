@@ -9,9 +9,18 @@ let shareURL = '';
 let action = startHost;
 let lastMove = 0;
 let qrGeneration = 0;
+let qrResizeObserver;
+let compressionModule;
+const maxPairBytes = 12000;
+
+function compression() {
+  return compressionModule ??= import('./vendor/pako-pairing.mjs');
+}
 
 function clearPairQR() {
   qrGeneration++;
+  qrResizeObserver?.disconnect();
+  qrResizeObserver = null;
   ui['pair-qr'].hidden = true;
   ui['pair-code'].replaceChildren();
   ui['pair-caption'].textContent = '';
@@ -56,6 +65,18 @@ async function showPairQR(link, kind) {
       ? 'Scan with the second phone.'
       : 'Scan with the first phone and open in the same browser as the invite.';
     ui['pair-qr'].hidden = false;
+    // Use a whole number of physical pixels per module so every bar is even.
+    const fit = () => {
+      const width = ui['pair-code'].getBoundingClientRect().width;
+      const density = window.devicePixelRatio || 1;
+      const scale = Math.floor(width * density / extent);
+      svg.style.width = scale > 0 ? `${extent * scale / density}px` : '100%';
+    };
+    fit();
+    if (typeof ResizeObserver === 'function') {
+      qrResizeObserver = new ResizeObserver(fit);
+      qrResizeObserver.observe(ui['pair-code']);
+    }
   } catch {
     if (generation === qrGeneration) {
       ui['pair-caption'].textContent = 'QR code unavailable. Use Share or Copy link below.';
@@ -124,28 +145,54 @@ function waitForICE(pc) {
 async function encode(data) {
   let bytes = new TextEncoder().encode(JSON.stringify(data));
   let prefix = 'j';
-  if (typeof CompressionStream === 'function') {
+  try {
+    if (typeof CompressionStream !== 'function') throw new Error('No native compression');
     const compressed = new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
     bytes = new Uint8Array(await new Response(compressed).arrayBuffer());
     prefix = 'g';
+  } catch {
+    try {
+      const {gzip} = await compression();
+      bytes = gzip(bytes);
+      prefix = 'g';
+    } catch { /* A plain link is still usable if compression cannot load. */ }
   }
   return prefix + btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function nativeUnzip(bytes) {
+  const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const {value,done} = await reader.read();
+    if (done) break;
+    if ((size += value.length) > maxPairBytes) {
+      await reader.cancel();
+      throw new Error('Link too large');
+    }
+    chunks.push(value);
+  }
+  return new Uint8Array(await new Blob(chunks).arrayBuffer());
+}
+async function unzip(bytes) {
+  if (typeof DecompressionStream === 'function') return nativeUnzip(bytes);
+  const {Inflate} = await compression();
+  const inflater = new Inflate({windowBits:31,chunkSize:2048});
+  const collect = inflater.onData;
+  let size = 0;
+  inflater.onData = (chunk) => {
+    if ((size += chunk.length) > maxPairBytes) throw new Error('Link too large');
+    collect.call(inflater,chunk);
+  };
+  if (!inflater.push(bytes,true) || !inflater.ended || inflater.err || !inflater.result) {
+    throw new Error('Bad compressed link');
+  }
+  return inflater.result;
 }
 async function decode(token) {
   if (!/^[gj][A-Za-z0-9_-]{20,6500}$/.test(token)) throw new Error('Bad link');
   let bytes = Uint8Array.from(atob(token.slice(1).replace(/-/g,'+').replace(/_/g,'/')), (c) => c.charCodeAt(0));
-  if (token[0] === 'g') {
-    const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
-    const chunks = [];
-    let size = 0;
-    for (;;) {
-      const {value,done} = await reader.read();
-      if (done) break;
-      if ((size += value.length) > 12000) { await reader.cancel(); throw new Error('Link too large'); }
-      chunks.push(value);
-    }
-    bytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
-  }
+  if (token[0] === 'g') bytes = await unzip(bytes);
   const d = JSON.parse(new TextDecoder().decode(bytes));
   if (d?.v !== 1 || !['offer','answer'].includes(d.type) || !/^[a-f0-9]{32}$/.test(d.room) || typeof d.sdp !== 'string' || d.sdp.length > 10000 || !d.sdp.startsWith('v=0\r\n') || !d.sdp.includes('m=application ')) throw new Error('Unknown link');
   return d;
@@ -178,6 +225,7 @@ function wire(active, channel) {
   channel.addEventListener('open', () => {
     if (session !== active) return;
     clearTimeout(active.linkTimeout);
+    active.wasConnected = true;
     connectUI(active);
     sendPosition(active);
   });
@@ -189,7 +237,9 @@ function wire(active, channel) {
     paint(ui.theirs, active.remote);
   });
   channel.addEventListener('close', () => {
-    if (session === active) fail('The other player disconnected. Make a new invite to try again.');
+    if (session !== active) return;
+    if (active.wasConnected) fail('The phones connected, then the game connection dropped. Keep both game tabs open and try a new invite.');
+    else if (active.host || active.pc.remoteDescription) fail('The game connection closed before it was ready. Keep both game tabs open and try a new invite.');
   });
 }
 function makeSession(host, room) {
@@ -205,10 +255,19 @@ function makeSession(host, room) {
   pc.addEventListener('connectionstatechange', () => {
     if (session !== active) return;
     clearTimeout(active.disconnectTimeout);
-    if (pc.connectionState === 'failed') fail('The phones could not reach each other. Check they are on the same Wi-Fi. Guest Wi-Fi can block phone-to-phone play.');
+    if (pc.connectionState === 'failed') {
+      fail(active.wasConnected
+        ? 'The phones connected, then the game connection dropped. Keep both game tabs open and try a new invite.'
+        : 'The link opened, but the phones could not reach each other. Check they are on the same Wi-Fi. Guest Wi-Fi can block phone-to-phone play.');
+    }
     if (pc.connectionState === 'disconnected') {
       ui.connected.textContent = 'Reconnecting…';
-      active.disconnectTimeout = setTimeout(() => { if (session === active) fail('The connection dropped. Make a new invite to try again.'); },12000);
+      active.disconnectTimeout = setTimeout(() => {
+        if (session !== active) return;
+        fail(active.wasConnected
+          ? 'The phones connected, then the game connection dropped. Keep both game tabs open and try a new invite.'
+          : 'The phones did not finish connecting. Check they are on the same Wi-Fi and try a new invite.');
+      },12000);
     }
     if (pc.connectionState === 'connected' && active.channel?.readyState === 'open') ui.connected.textContent = '2 players';
   });
@@ -289,7 +348,7 @@ async function readLink() {
     inbox?.postMessage({kind:'reply',token:new URLSearchParams(incoming.hash.slice(1)).get('pair')});
     if (!session) step('Go back to your game tab',3,'The reply was passed to your original tab if it is open in this browser. If that tab is still waiting, copy this reply and paste it there.', 'Copy this reply', copy, {reset:true});
     if (!session) shareURL = incoming.href;
-  } catch { feedback('This game link is incomplete. Ask the other player to send it again.'); }
+  } catch { feedback('This game link could not be read. Ask the other player to use Copy link and open the full link in Safari or Chrome.'); }
 }
 if (inbox) inbox.onmessage = async ({data}) => {
   if (!session?.host || data?.kind !== 'reply' || typeof data.token !== 'string') return;
