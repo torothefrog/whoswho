@@ -14,20 +14,20 @@
   <header class="intro-head">
     <p class="eyebrow">Who's Who? / Art test</p>
     <h1>Character lineup</h1>
-    <p>Six low-poly characters. Pick one and drag to see it from any side.</p>
+    <p>Try three blocky farm animals, or explore the original characters. Pick one and drag to see it from any side.</p>
   </header>
   <div class="studio">
     <section class="display" aria-labelledby="model-name">
       <div class="stage" id="model-view" data-state="loading">
-        <img class="still" src="./thumbs/shepherd.webp" alt="" fetchpriority="high">
+        <img class="still" src="./thumbs/chicken.webp" alt="" fetchpriority="high">
         <canvas tabindex="0" aria-label="3D character view. Use arrows to orbit, plus or minus to zoom, or zero to reset." aria-describedby="controls-help"></canvas>
         <div class="stage-label" aria-hidden="true"><span class="lamp"></span><span id="stage-mode">Model viewer</span></div>
-        <span id="model-number" aria-hidden="true">01 / 06</span>
+        <span id="model-number" aria-hidden="true">01 / 09</span>
       </div>
       <div class="view-meta">
         <div aria-live="polite">
-          <h2 id="model-name">Shepherd</h2>
-          <p id="model-detail">Wool vest, flat cap and wooden crook.</p>
+          <h2 id="model-name">Chicken</h2>
+          <p id="model-detail">Square white feathers, a gold beak and a red wattle.</p>
         </div>
         <div class="view-tools" aria-label="View controls">
           <button type="button" data-action="left" aria-label="Orbit left" title="Orbit left" disabled>↶</button>
@@ -42,15 +42,24 @@
     </section>
     <section class="catalog" aria-label="Choose a character">
       <fieldset>
+        <legend>Blocky farm animals</legend>
+        <div class="cards">
+          <button type="button" class="pick" data-model="chicken" aria-pressed="true"><img src="./thumbs/chicken.webp" width="320" height="280" alt=""><span>Chicken</span></button>
+          <button type="button" class="pick" data-model="pig" aria-pressed="false"><img src="./thumbs/pig.webp" width="320" height="280" alt=""><span>Pig</span></button>
+          <button type="button" class="pick" data-model="block-sheep" aria-pressed="false"><img src="./thumbs/block-sheep.webp" width="320" height="280" alt=""><span>Blocky sheep</span></button>
+        </div>
+        <p class="art-note"><a href="https://www.minecraft.net/en-us/article/spring-to-life-game-drop">Minecraft reference</a> · Original models</p>
+      </fieldset>
+      <fieldset>
         <legend>People</legend>
         <div class="cards">
-          <button type="button" class="pick" data-model="shepherd" aria-pressed="true"><img src="./thumbs/shepherd.webp" width="320" height="280" alt=""><span>Shepherd</span></button>
+          <button type="button" class="pick" data-model="shepherd" aria-pressed="false"><img src="./thumbs/shepherd.webp" width="320" height="280" alt=""><span>Shepherd</span></button>
           <button type="button" class="pick" data-model="gardener" aria-pressed="false"><img src="./thumbs/gardener.webp" width="320" height="280" alt=""><span>Gardener</span></button>
           <button type="button" class="pick" data-model="courier" aria-pressed="false"><img src="./thumbs/courier.webp" width="320" height="280" alt=""><span>Courier</span></button>
         </div>
       </fieldset>
       <fieldset>
-        <legend>Animals</legend>
+        <legend>Original animals</legend>
         <div class="cards">
           <button type="button" class="pick" data-model="sheep" aria-pressed="false"><img src="./thumbs/sheep.webp" width="320" height="280" alt=""><span>Sheep</span></button>
           <button type="button" class="pick" data-model="fox" aria-pressed="false"><img src="./thumbs/fox.webp" width="320" height="280" alt=""><span>Fox</span></button>
