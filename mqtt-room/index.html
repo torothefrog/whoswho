@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172820">
+<meta name="referrer" content="no-referrer">
+<title>Who's Who? | MQTT room test</title>
+<link rel="stylesheet" href="./room.css">
+<script defer src="./mqtt-5.18.1.min.js"></script>
+<script type="module" src="./room.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="label">WHOSWHO / CONNECTION TEST</p>
+    <h1>One-scan room</h1>
+    <p>Two squares. One QR. No reply link.</p>
+  </header>
+  <section class="panel" id="setup" aria-labelledby="setup-title">
+    <h2 id="setup-title">Play with a friend</h2>
+    <p id="instructions">Make a room, then have one friend scan your QR. You don't need the same Wi-Fi.</p>
+    <button class="primary" id="start" type="button">Make room</button>
+  </section>
+  <section class="panel" id="play" aria-labelledby="field-title" hidden>
+    <div class="row"><h2 id="field-title">The field</h2><span id="online" class="badge">Offline</span></div>
+    <div id="field" tabindex="0" role="group" aria-label="Playing field. Tap, drag, or use the arrow keys to move.">
+      <div class="square mine" id="mine" aria-hidden="true">YOU</div>
+      <div class="square peer" id="peer" aria-hidden="true" hidden>PAL</div>
+    </div>
+    <div class="legend"><span class="key mine-key">You</span><span class="key peer-key">Friend</span><span class="hint">Tap, drag, or use arrows.</span></div>
+  </section>
+  <section class="panel" id="invite" aria-labelledby="invite-title" hidden>
+    <h2 id="invite-title">Invite one friend</h2>
+    <p>Have them scan this once. Keep this tab open.</p>
+    <div id="code"><canvas id="qr" aria-label="Room invite QR code" role="img" hidden></canvas></div>
+    <div id="invite-tools" hidden>
+      <label class="sr" for="invite-link">Room invite link</label>
+      <input id="invite-link" type="url" readonly>
+      <button id="copy" type="button">Copy room link</button>
+      <p id="copy-feedback" class="inline-feedback" role="status" hidden></p>
+    </div>
+  </section>
+  <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+  <button id="leave" class="quiet" type="button" hidden>Leave room</button>
+  <footer>Public EMQX broker. Square positions are visible to others. No names, accounts, or chat. This is a connection test, not the sheep game.</footer>
+</main>
+</body>
+</html>
