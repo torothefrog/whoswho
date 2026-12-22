@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#17271f">
   <title>Character lineup | Who's Who?</title>
   <link rel="stylesheet" href="../landing/menu.css">
-  <link rel="stylesheet" href="./lineup.css">
+  <link rel="stylesheet" href="./gallery-v3.css">
 </head>
 <body>
 <main class="lineup">
@@ -18,10 +18,11 @@
   </header>
   <div class="studio">
     <section class="display" aria-labelledby="model-name">
-      <div class="stage" id="model-view" data-state="loading">
+      <div class="stage" id="model-view" data-state="still">
         <img class="still" src="./thumbs/chicken.webp" alt="" fetchpriority="high">
-        <canvas tabindex="0" aria-label="3D character view. Use arrows to orbit, plus or minus to zoom, or zero to reset." aria-describedby="controls-help"></canvas>
-        <div class="stage-label" aria-hidden="true"><span class="lamp"></span><span id="stage-mode">Model viewer</span></div>
+        <canvas class="live-model" tabindex="0" aria-label="3D character view. Use arrows to orbit, plus or minus to zoom, or zero to reset." aria-describedby="controls-help"></canvas>
+        <canvas class="turntable" tabindex="0" aria-label="Character turntable. Use left and right arrows to rotate, or zero to reset." aria-describedby="controls-help"></canvas>
+        <div class="stage-label" aria-hidden="true"><span class="lamp"></span><span id="stage-mode">Image preview</span></div>
         <span id="model-number" aria-hidden="true">01 / 09</span>
       </div>
       <div class="view-meta">
@@ -37,38 +38,38 @@
           <button type="button" class="reset" data-action="reset" disabled>Reset</button>
         </div>
       </div>
-      <p id="controls-help" class="controls-help">Drag to orbit · Pinch or use +/− to zoom</p>
-      <noscript><p class="controls-help">Turn on JavaScript to rotate the models.</p></noscript>
+      <p id="controls-help" class="controls-help">Pick a character to preview it.</p>
+      <noscript><p class="controls-help">Turn on JavaScript for the interactive viewer.</p></noscript>
     </section>
     <section class="catalog" aria-label="Choose a character">
       <fieldset>
         <legend>Blocky farm animals</legend>
         <div class="cards">
-          <button type="button" class="pick" data-model="chicken" aria-pressed="true"><img src="./thumbs/chicken.webp" width="320" height="280" alt=""><span>Chicken</span></button>
-          <button type="button" class="pick" data-model="pig" aria-pressed="false"><img src="./thumbs/pig.webp" width="320" height="280" alt=""><span>Pig</span></button>
-          <button type="button" class="pick" data-model="block-sheep" aria-pressed="false"><img src="./thumbs/block-sheep.webp" width="320" height="280" alt=""><span>Blocky sheep</span></button>
+          <button type="button" class="pick" data-model="chicken" data-detail="Square white feathers, a gold beak and a red wattle." aria-pressed="true"><img src="./thumbs/chicken.webp" width="320" height="280" alt=""><span>Chicken</span></button>
+          <button type="button" class="pick" data-model="pig" data-detail="Pink block body, short trotters and a square snout." aria-pressed="false"><img src="./thumbs/pig.webp" width="320" height="280" alt=""><span>Pig</span></button>
+          <button type="button" class="pick" data-model="block-sheep" data-detail="Chunky cream wool, a square face and dark hooves." aria-pressed="false"><img src="./thumbs/block-sheep.webp" width="320" height="280" alt=""><span>Blocky sheep</span></button>
         </div>
         <p class="art-note"><a href="https://www.minecraft.net/en-us/article/spring-to-life-game-drop">Minecraft reference</a> · Original models</p>
       </fieldset>
       <fieldset>
         <legend>People</legend>
         <div class="cards">
-          <button type="button" class="pick" data-model="shepherd" aria-pressed="false"><img src="./thumbs/shepherd.webp" width="320" height="280" alt=""><span>Shepherd</span></button>
-          <button type="button" class="pick" data-model="gardener" aria-pressed="false"><img src="./thumbs/gardener.webp" width="320" height="280" alt=""><span>Gardener</span></button>
-          <button type="button" class="pick" data-model="courier" aria-pressed="false"><img src="./thumbs/courier.webp" width="320" height="280" alt=""><span>Courier</span></button>
+          <button type="button" class="pick" data-model="shepherd" data-detail="Wool vest, flat cap and wooden crook." aria-pressed="false"><img src="./thumbs/shepherd.webp" width="320" height="280" alt=""><span>Shepherd</span></button>
+          <button type="button" class="pick" data-model="gardener" data-detail="Straw hat, green apron and a watering can." aria-pressed="false"><img src="./thumbs/gardener.webp" width="320" height="280" alt=""><span>Gardener</span></button>
+          <button type="button" class="pick" data-model="courier" data-detail="Red jacket, helmet and a parcel bag." aria-pressed="false"><img src="./thumbs/courier.webp" width="320" height="280" alt=""><span>Courier</span></button>
         </div>
       </fieldset>
       <fieldset>
         <legend>Original animals</legend>
         <div class="cards">
-          <button type="button" class="pick" data-model="sheep" aria-pressed="false"><img src="./thumbs/sheep.webp" width="320" height="280" alt=""><span>Sheep</span></button>
-          <button type="button" class="pick" data-model="fox" aria-pressed="false"><img src="./thumbs/fox.webp" width="320" height="280" alt=""><span>Fox</span></button>
-          <button type="button" class="pick" data-model="hare" aria-pressed="false"><img src="./thumbs/hare.webp" width="320" height="280" alt=""><span>Hare</span></button>
+          <button type="button" class="pick" data-model="sheep" data-detail="Round wool body and dark face, in the original low-poly style." aria-pressed="false"><img src="./thumbs/sheep.webp" width="320" height="280" alt=""><span>Sheep</span></button>
+          <button type="button" class="pick" data-model="fox" data-detail="Orange coat, white chest and a bushy tail." aria-pressed="false"><img src="./thumbs/fox.webp" width="320" height="280" alt=""><span>Fox</span></button>
+          <button type="button" class="pick" data-model="hare" data-detail="Tall ears, grey-brown coat and a cotton tail." aria-pressed="false"><img src="./thumbs/hare.webp" width="320" height="280" alt=""><span>Hare</span></button>
         </div>
       </fieldset>
     </section>
   </div>
 </main>
-<script type="module" src="./lineup.mjs"></script>
+<script defer src="./gallery-v3.js"></script>
 </body>
 </html>
