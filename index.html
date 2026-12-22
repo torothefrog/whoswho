@@ -3,48 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#172b25">
+<meta name="theme-color" content="#17271f">
+<meta name="description" content="Start a Who's Who? room and invite friends with one QR code.">
 <meta name="referrer" content="no-referrer">
-<title>Who's Who? · Connection test</title>
-<link rel="stylesheet" href="./style.css?v=2">
-<script type="module" src="./game.js?v=2"></script>
+<title>Who's Who?</title>
+<script>
+  // The first Wi-Fi build shared offers and replies from this address.
+  if (location.hash.startsWith('#pair=')) location.replace(new URL('./wifi/' + location.hash, location.href));
+</script>
+<link rel="stylesheet" href="./landing/menu.css">
 </head>
-<body>
-<main>
-  <header>
-    <p class="eyebrow">PROTOTYPE 01</p>
+<body class="menu">
+<picture class="landscape" aria-hidden="true">
+  <source media="(orientation: portrait)" srcset="./landing/hills-portrait.webp">
+  <img src="./landing/hills-wide.webp" alt="" fetchpriority="high">
+</picture>
+<main class="menu-main">
+  <div class="hero">
+    <p class="eyebrow">Multiplayer prototype</p>
     <h1>Who's Who?</h1>
-    <p class="sub">Two players. One field.</p>
-  </header>
-  <section class="setup" id="setup" aria-labelledby="step">
-    <div class="setup-top"><h2 id="step">Play together</h2><span class="badge" id="step-count">1 / 3</span></div>
-    <p id="hint">Put both phones on the same Wi-Fi. One player makes an invite for the other.</p>
-    <figure id="pair-qr" hidden>
-      <div id="pair-code"></div>
-      <figcaption id="pair-caption"></figcaption>
-    </figure>
-    <button class="primary" id="action" type="button">Make invite</button>
-    <button class="secondary" id="copy" type="button" hidden>Copy link</button>
-    <details id="paste" hidden>
-      <summary>Paste the reply instead</summary>
-      <label for="reply">Reply link</label>
-      <input id="reply" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste the reply link">
-      <button class="secondary" id="use-reply" type="button">Connect</button>
-    </details>
-    <button class="text-button" id="reset" type="button" hidden>Start over</button>
-  </section>
-  <section id="play" aria-labelledby="field-title" hidden>
-    <div class="play-top"><h2 id="field-title">The field</h2><span id="connected" class="badge good">2 players</span></div>
-    <div class="field" id="field" role="group" aria-label="Playing field. Tap or use the arrow keys to move." tabindex="0">
-      <div class="decoration" aria-hidden="true"></div>
-      <div class="piece mine" id="mine" aria-hidden="true">YOU</div>
-      <div class="piece theirs" id="theirs" aria-hidden="true">PAL</div>
-    </div>
-    <p class="play-tip">Tap the field or drag to move your square.</p>
-    <button class="text-button" id="leave" type="button">Leave game</button>
-  </section>
-  <p id="feedback" role="status" aria-live="polite" hidden></p>
-  <footer>Connection test only · no accounts</footer>
+    <p class="intro">Start a room as the catcher. Friends scan one QR to join as mimics, even after you start.</p>
+    <form action="./mqtt-room/" method="get">
+      <button class="primary" type="submit" name="start" value="1">Start game <span aria-hidden="true">→</span></button>
+    </form>
+  </div>
 </main>
+<footer class="menu-footer">
+  <a href="./tests/">Prototype tests <span aria-hidden="true">↗</span></a>
+</footer>
 </body>
 </html>

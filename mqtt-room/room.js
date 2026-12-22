@@ -279,4 +279,13 @@ copy.addEventListener('click', async () => {
 window.addEventListener('hashchange',readLink);
 window.addEventListener('pageshow',event => { if (event.persisted && active) render(); });
 window.addEventListener('resize',() => { if (active?.inviteUrl && !invite.hidden) try { drawInvite(active.inviteUrl); } catch { qr.hidden = true; } });
+// Consume the menu action once. Guest fragments take priority; refreshing the
+// catcher page does not silently create a different room or invalidate a new QR.
+const entry = new URL(location.href);
+const fromMenu = !entry.hash && entry.searchParams.get('start') === '1';
+if (entry.searchParams.has('start')) {
+  entry.searchParams.delete('start');
+  history.replaceState(null, '', entry);
+}
 readLink();
+if (fromMenu && window.mqtt) openRoom(makeCode(), 'catcher');

@@ -1,7 +1,12 @@
 const $ = (id) => document.getElementById(id);
 const ui = Object.fromEntries(['setup','step','step-count','hint','pair-qr','pair-code','pair-caption','action','copy','paste','reply','use-reply','reset','play','field','mine','theirs','connected','leave','feedback'].map((id) => [id,$(id)]));
-const page = new URL(location.pathname, location.origin);
-const inbox = typeof BroadcastChannel === 'function' ? new BroadcastChannel(`whoswho-v1:${page.pathname}`) : null;
+const page = new URL('./', import.meta.url);
+const legacy = new URL('../', page);
+const legacyIndex = new URL('index.html', legacy);
+const pairingPaths = new Set([page.pathname, new URL('index.html', page).pathname, legacy.pathname, legacyIndex.pathname]);
+// Keep the old channels so a reply still reaches a host tab opened before the move.
+const inboxes = typeof BroadcastChannel === 'function'
+  ? [legacy, legacyIndex].map(url => new BroadcastChannel(`whoswho-v1:${url.pathname}`)) : [];
 const iceServers = [];
 const margin = .115;
 let session = null;
@@ -14,7 +19,7 @@ let compressionModule;
 const maxPairBytes = 12000;
 
 function compression() {
-  return compressionModule ??= import('./vendor/pako-pairing.mjs');
+  return compressionModule ??= import('../vendor/pako-pairing.mjs');
 }
 
 function clearPairQR() {
@@ -28,7 +33,7 @@ function clearPairQR() {
 async function showPairQR(link, kind) {
   const generation = qrGeneration;
   try {
-    const {qrcode} = await import('./vendor/qrcode-generator.mjs');
+    const {qrcode} = await import('../vendor/qrcode-generator.mjs');
     if (generation !== qrGeneration) return;
     const qr = qrcode(0, 'M');
     qr.addData(link, 'Byte');
@@ -204,7 +209,7 @@ async function makeLink(active) {
   return url.href;
 }
 function fromFragment(url) {
-  if (url.origin !== page.origin || url.pathname !== page.pathname) throw new Error('Not a game link');
+  if (url.origin !== page.origin || !pairingPaths.has(url.pathname)) throw new Error('Not a game link');
   const token = new URLSearchParams(url.hash.slice(1)).get('pair');
   if (!token) throw new Error('Missing pairing info');
   return decode(token);
@@ -345,12 +350,13 @@ async function readLink() {
       return;
     }
     if (await accept(link)) return;
-    inbox?.postMessage({kind:'reply',token:new URLSearchParams(incoming.hash.slice(1)).get('pair')});
+    const token = new URLSearchParams(incoming.hash.slice(1)).get('pair');
+    for (const inbox of inboxes) inbox.postMessage({kind:'reply',token});
     if (!session) step('Go back to your game tab',3,'The reply was passed to your original tab if it is open in this browser. If that tab is still waiting, copy this reply and paste it there.', 'Copy this reply', copy, {reset:true});
     if (!session) shareURL = incoming.href;
   } catch { feedback('This game link could not be read. Ask the other player to use Copy link and open the full link in Safari or Chrome.'); }
 }
-if (inbox) inbox.onmessage = async ({data}) => {
+for (const inbox of inboxes) inbox.onmessage = async ({data}) => {
   if (!session?.host || data?.kind !== 'reply' || typeof data.token !== 'string') return;
   try { const answer = await decode(data.token); if (answer.type === 'answer') await accept(answer); } catch { /* Ignore other messages. */ }
 };

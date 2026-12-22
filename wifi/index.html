@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172b25">
+<meta name="referrer" content="no-referrer">
+<title>Who's Who? | Same-Wi-Fi test</title>
+<link rel="stylesheet" href="./style.css?v=2">
+<script type="module" src="./game.js?v=2"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">PROTOTYPE 01</p>
+    <h1>Who's Who?</h1>
+    <p class="sub">Two players. One field.</p>
+  </header>
+  <section class="setup" id="setup" aria-labelledby="step">
+    <div class="setup-top"><h2 id="step">Play together</h2><span class="badge" id="step-count">1 / 3</span></div>
+    <p id="hint">Put both phones on the same Wi-Fi. One player makes an invite for the other.</p>
+    <figure id="pair-qr" hidden>
+      <div id="pair-code"></div>
+      <figcaption id="pair-caption"></figcaption>
+    </figure>
+    <button class="primary" id="action" type="button">Make invite</button>
+    <button class="secondary" id="copy" type="button" hidden>Copy link</button>
+    <details id="paste" hidden>
+      <summary>Paste the reply instead</summary>
+      <label for="reply">Reply link</label>
+      <input id="reply" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="Paste the reply link">
+      <button class="secondary" id="use-reply" type="button">Connect</button>
+    </details>
+    <button class="text-button" id="reset" type="button" hidden>Start over</button>
+  </section>
+  <section id="play" aria-labelledby="field-title" hidden>
+    <div class="play-top"><h2 id="field-title">The field</h2><span id="connected" class="badge good">2 players</span></div>
+    <div class="field" id="field" role="group" aria-label="Playing field. Tap or use the arrow keys to move." tabindex="0">
+      <div class="decoration" aria-hidden="true"></div>
+      <div class="piece mine" id="mine" aria-hidden="true">YOU</div>
+      <div class="piece theirs" id="theirs" aria-hidden="true">PAL</div>
+    </div>
+    <p class="play-tip">Tap the field or drag to move your square.</p>
+    <button class="text-button" id="leave" type="button">Leave game</button>
+  </section>
+  <p id="feedback" role="status" aria-live="polite" hidden></p>
+  <footer>Connection test only · no accounts · <a href="../tests/" style="color:inherit">Prototype tests</a></footer>
+</main>
+</body>
+</html>
