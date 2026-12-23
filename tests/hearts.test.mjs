@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { acceptHeart, packHeart, newHeartState, HEART_MS, HEART_RADIUS } from '../castle-hill/heart-rules-v1.mjs';
-import { validFrame, validHeartEvent } from '../castle-hill/flock-room-v3.mjs';
-import { FLOCK_SIZE } from '../castle-hill/flock-rules-v1.mjs';
+import { validFrame, validHeartEvent } from '../castle-hill/flock-room-v4.mjs';
+import { FLOCK_SIZE } from '../castle-hill/flock-rules-v2.mjs';
 
 const at = (now, options={}) => ({now,x:0,z:0,creeperPresent:true,guestActive:true,...options});
 
