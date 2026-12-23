@@ -1,6 +1,8 @@
 # Who's Who?
 
-The project menu is at the GitHub Pages root. **Start game** opens a Creeper Room in the 3D hills. The host plays as a disguised creeper. Friends scan the same QR or open the same link to join as sheep, including after play starts.
+The project menu is at the GitHub Pages root. **Start game** opens a Creeper Room in the 3D hills. The room opens in a full-viewport view behind your character. Drag the left stick up or down to walk and left or right to turn. Use the two action buttons on the right to eat grass or lie down. Keyboard controls still work: arrows or WASD, E to eat, Q to lie down, and F for the host's fuse. The host menu has the QR invite, Close room, Detonate and Start next round. Both roles can switch to the wider overhead Desktop view in the menu. This is a local camera setting, and a new round returns to behind view.
+
+The host plays as a disguised creeper. Friends scan the same QR or open the same link to join as sheep, including after play starts.
 
 - [`Creeper Room`](castle-hill/?mode=room): the host runs the shared flock, blast and hit counts over the existing public MQTT service. The blast has a 0.8-second fuse and seven-unit ground radius. The host respawns at the center after 1.8 seconds; hit NPCs return, but hit players watch until the host starts the next round. Up to 12 guests, no names, no chat. Keep the host tab open. The broker is public and the room is for casual testing, not private or cheat-resistant play.
 - [`mqtt-room/`](mqtt-room/README.md): the original one-scan colored-square test, using a public MQTT broker. Room traffic is not private. No account, names, chat, game rules, or analytics.

@@ -91,11 +91,11 @@ export function connectRoom(mqtt,code,role) {
   };
   // Background tabs may stop drawing. Keep a parked sheep in the room when timers still run.
   const parked=host?null:setInterval(()=>{if(performance.now()-sent>=950)room.send({round:0,pose:null});},1200);
-  room.close=()=>{
-    if(room.closed)return;
+  let closing;
+  room.close=()=>closing??=new Promise(resolve=>{
     room.closed=true;room.ready=false;if(parked!==null)clearInterval(parked);
-    if(client.connected){client.publish(mine,'null',QOS);client.end();}else client.end(true);
-  };
+    if(client.connected){client.publish(mine,'null',QOS);client.end(false,{},resolve);}else client.end(true,{},resolve);
+  });
   return room;
 }
 
