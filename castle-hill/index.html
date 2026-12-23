@@ -69,7 +69,7 @@
 @media (max-width:350px) {
   .meadow-game[data-room-role] .meadow-bar { display:grid; grid-template-columns:minmax(0,1fr) auto; }
 }
-</style><link rel="stylesheet" href="./room-play-v1.css"><main><a class="creeper-back" data-creeper-back href="../tests/" hidden>← Prototype tests</a><header><small>WHOSWHO / SOLO TEST</small><h1>Blend Into the Flock</h1><p>Walk the hills from behind your sheep. Use a ridge or a stand of trees to break the line of sight.</p></header>
+</style><link rel="stylesheet" href="./room-play-v2.css"><main><a class="creeper-back" data-creeper-back href="../tests/" hidden>← Prototype tests</a><header><small>WHOSWHO / SOLO TEST</small><h1>Blend Into the Flock</h1><p>Walk the hills from behind your sheep. Use a ridge or a stand of trees to break the line of sight.</p></header>
 <section class="room-controls" data-room-controls aria-label="Multiplayer room" hidden>
   <button class="meadow-action" type="button" data-room-create hidden>Make room</button>
   <span data-room-connection role="status" hidden></span>
@@ -4568,21 +4568,26 @@ export function mountMeadow(root,{creeper=false,room=null}={}){
       const c=point(0,0),d=point(.5,a),e=point(.5,b),f=point(1,a),g=point(1,b);out.push(...c,...e,...d,...d,...e,...f,...f,...e,...g);}
   }
   const pine=[0x3f6245,0x496e47,0x527447,0x5a794a], fall=[0xc48d48,0xe1a443,0xc57845,0xe0b154,0xd49141,0xbd6239];
-  function tree(x,z,scale,type){
-    const y=floorAt(x,z),rot=rand()*Math.PI*2;
-    collision.push([x,z,.37*scale+.44]);
+  const treeScale=room?3:1;
+  // Taller trunks leave space for the behind-sheep camera under the bigger crowns.
+  const crownStretch=room?.69:1, pineLift=room?.95:0, fallLift=room?.58:0;
+  function tree(x,z,baseScale,type){
+    const y=floorAt(x,z),rot=rand()*Math.PI*2,scale=baseScale*treeScale;
+    // Keep the existing walkable routes and collision layout for all room clients.
+    collision.push([x,z,.37*baseScale+.44]);
     // A camera boom can meet the canopy even when the sheep clears the trunk.
     cameraObstacles.push([x,z,y,scale,type==='pine']);
     shadow(staticShade,x+.62*scale,z-.48*scale,1.88*scale,.55*scale,rot);
-    U(M,x,y+.51*scale,z,.17*scale,1.04*scale,.17*scale,0x72553a,rot);
+    const trunk=room?(type==='pine'?1.47:1.37):1.04;
+    U(M,x,y+(trunk/2-.01)*scale,z,.17*scale,trunk*scale,.17*scale,0x72553a,rot);
     if(type==='pine'){
       const k=Math.floor(rand()*3);
-      for(let i=0;i<3;i++)U(Nn,x,y+(1.22+i*.58)*scale,z,(.79-.135*i)*scale,(1.48-.13*i)*scale,(.79-.135*i)*scale,pine[Math.min(k+Math.floor(i/2),3)],rot+i*.20);
+      for(let i=0;i<3;i++)U(Nn,x,y+((1.22+i*.58)*crownStretch+pineLift)*scale,z,(.79-.135*i)*scale,(1.48-.13*i)*crownStretch*scale,(.79-.135*i)*scale,pine[Math.min(k+Math.floor(i/2),3)],rot+i*.20);
     }else{
       const k=Math.floor(rand()*fall.length);
-      U(O,x,y+1.35*scale,z,.88*scale,.8*scale,.77*scale,fall[k],rot);
-      U(E,x+.39*scale,y+1.71*scale,z-.21*scale,.52*scale,.56*scale,.56*scale,fall[(k+3)%fall.length],rot);
-      U(E,x-.35*scale,y+1.30*scale,z+.37*scale,.44*scale,.39*scale,.48*scale,fall[k],rot);
+      U(O,x,y+(1.35*crownStretch+fallLift)*scale,z,.88*scale,.8*crownStretch*scale,.77*scale,fall[k],rot);
+      U(E,x+.39*scale,y+(1.71*crownStretch+fallLift)*scale,z-.21*scale,.52*scale,.56*crownStretch*scale,.56*scale,fall[(k+3)%fall.length],rot);
+      U(E,x-.35*scale,y+(1.30*crownStretch+fallLift)*scale,z+.37*scale,.44*scale,.39*crownStretch*scale,.48*scale,fall[k],rot);
     }
   }
   const nearTrees=[[-4,35,1.10,'fall'],[7,28,1.20,'pine'],[-18,36,1.18,'pine'],[-12,23,1.22,'fall'],[1,21,1.18,'pine'],[5.5,18,1.13,'fall'],[-16,17,1.21,'pine'],[-8,42,1.11,'fall'],[10,37,1.00,'fall'],[-23,30,1.22,'pine']];
@@ -4922,8 +4927,7 @@ export function mountMeadow(root,{creeper=false,room=null}={}){
     const connected=hosting?room.ready:room.hostHere();
     const label=connected?count:!room.ready?'Connecting…':'Waiting for host';
     const note=!room.ready?(room.everReady?'Reconnecting to the game server.':'Connecting to the game server…'):
-      joining&&!connected?(room.hadHost?'The host is offline or their tab is paused.':'Waiting for the host to open this room.'):
-      hosting&&size===1?'Invite friends with the QR or link. You can move while you wait.':'';
+      joining&&!connected?(room.hadHost?'The host is offline or their tab is paused.':'Waiting for the host to open this room.'):'';
     if(badge.textContent!==label)badge.textContent=label;
     if(roomNote.textContent!==note)roomNote.textContent=note;
     const disabled=!gameAvailable()||hosting&&phase==='result';
@@ -5034,13 +5038,19 @@ export function mountMeadow(root,{creeper=false,room=null}={}){
   }
   function updateFollowCamera(y,dt){
     const fx=Math.sin(angle),fz=Math.cos(angle),pivot=y+2.13;
-    const nearby=cameraObstacles.filter(([tx,tz])=>Math.abs(tx-x)<6.5&&Math.abs(tz-z)<6.5);
+    const nearby=cameraObstacles.filter(([tx,tz,,scale])=>{
+      const reach=FOLLOW_DISTANCE+scale+.4;
+      return Math.abs(tx-x)<reach&&Math.abs(tz-z)<reach;
+    });
     let available=FOLLOW_DISTANCE;
     // Shorten the boom before terrain or a tree can get between the camera and its pivot.
     for(let d=.35;d<=FOLLOW_DISTANCE+.18;d+=.20){
       const cx=x-fx*d,cz=z-fz*d,cy=pivot+.16*d;
       const tree=nearby.some(([tx,tz,ty,scale,pine])=>{
-        const h=(cy-ty)/scale;
+        const height=(cy-ty)/scale;
+        if(room&&height>=-.12&&height<(pine?1.47:1.37)&&gap(cx,cz,tx,tz,.19*scale+.16))return true;
+        const h=(height-(pine?pineLift:fallLift))/crownStretch;
+        if(room&&h<(pine?.48:.91))return false;
         if(h<-.12||h>(pine?3.2:2.35))return false;
         const radius=h<.85?.22:pine?Math.max(.21,.8-(h-1)*.26):.93;
         return gap(cx,cz,tx,tz,radius*scale+.16);
@@ -5275,7 +5285,8 @@ async function setupFlockRoom(){
       const line=document.createElement('div');line.className='room-menu-divider';
       panel.append(share,mode,exit,line,phaseButtons,reset);
     }else panel.append(mode,exit);
-    meadow.append($('[data-room-controls]'),hud,stick,motionButtons,tally);
+    motionButtons.append(stick);
+    meadow.append($('[data-room-controls]'),hud,motionButtons,tally);
     function toggleMenu(open,focus=true){
       panel.hidden=!open;menuButton.setAttribute('aria-expanded',String(open));
       if(open){meadow.dispatchEvent(new Event('room-ui-open'));if(focus)panel.querySelector('button:not([disabled]):not([hidden])')?.focus();}

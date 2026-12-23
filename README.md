@@ -1,6 +1,6 @@
 # Who's Who?
 
-The project menu is at the GitHub Pages root. **Start game** opens a Creeper Room in the 3D hills. The room opens in a full-viewport view behind your character. Drag the left stick up or down to walk and left or right to turn. Use the two action buttons on the right to eat grass or lie down. Keyboard controls still work: arrows or WASD, E to eat, Q to lie down, and F for the host's fuse. The host menu has the QR invite, Close room, Detonate and Start next round. Both roles can switch to the wider overhead Desktop view in the menu. This is a local camera setting, and a new round returns to behind view.
+The project menu is at the GitHub Pages root. **Start game** opens a Creeper Room in the 3D hills. The room opens in a full-viewport view behind your character. Drag the center stick up or down to walk and left or right to turn. Eat grass is on the left and Lie down is on the right. Keyboard controls still work: arrows or WASD, E to eat, Q to lie down, and F for the host's fuse. The host menu has the QR invite, Close room, Detonate and Start next round. Both roles can switch to the wider overhead Desktop view in the menu. This is a local camera setting, and a new round returns to behind view.
 
 The host plays as a disguised creeper. Friends scan the same QR or open the same link to join as sheep, including after play starts.
 
