@@ -1,0 +1,94 @@
+/* Multiplayer only. The solo prototypes keep their original layout and controls. */
+body.room-play {
+  margin: 0; overflow: hidden; overscroll-behavior: none;
+  background: #17271f; color: #fbf6e9;
+  --room-top: max(12px, env(safe-area-inset-top));
+  --room-bottom: max(18px, env(safe-area-inset-bottom));
+  --room-left: max(14px, env(safe-area-inset-left));
+  --room-right: max(14px, env(safe-area-inset-right));
+  --room-inline: max(var(--room-left), var(--room-right));
+  --stick-size: clamp(76px, 25vw, 106px);
+  --hud-bg: #172820ed;
+  --hud-edge: #e8f2d058;
+  --hud-text: #fff9e8;
+}
+.room-play main { max-width: none; width: 100%; height: 100vh; height: 100dvh; padding: 0; margin: 0; background: #17271f; }
+.room-play main > :is(header, [data-creeper-back], [data-room-disclaimer]), .room-play :is(.meadow-pad,.meadow-hint,[data-creeper-tip]) { display: none; }
+.room-play .meadow-game { margin: 0; position: relative; width: 100%; height: 100%; }
+.room-play .meadow-game .meadow-view { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; touch-action: none; }
+.room-play .meadow-tag { display: none; }
+.room-play .meadow-error { inset: 36% auto auto 50%; transform: translateX(-50%); width: min(315px,calc(100% - 50px)); box-sizing: border-box; padding: 12px; text-align: center; }
+.room-play .room-controls { position: absolute; z-index: 2; top: var(--room-top); left: var(--room-left); right: calc(var(--room-right) + 116px); margin: 0; gap: 5px; align-items: flex-start; flex-direction: column; pointer-events: none; }
+.room-play .room-controls [data-room-connection], .room-play .room-controls p:not(:empty) {
+  margin: 0; background: var(--hud-bg); color: var(--hud-text); border: 1px solid var(--hud-edge); padding: 5px 9px; border-radius: 8px;
+}
+.room-play .room-controls p { font-size: 12px; line-height: 1.35; }
+.room-play .room-controls p:empty { display: none; }
+.room-play .room-controls [data-room-create] { pointer-events: auto; }
+.room-play .meadow-bar { position: static; display: block; padding: 0; }
+.room-play .meadow-status { position: absolute; left: 50%; bottom: calc(var(--room-bottom) + var(--stick-size) + 40px); transform: translateX(-50%); max-width: 360px; width: max-content; max-inline-size: min(360px, 88%); box-sizing: border-box; padding: 7px 11px; color: var(--hud-text); background: var(--hud-bg); border: 1px solid var(--hud-edge); border-radius: 9px; text-align: center; font-size: 12px; line-height: 1.35; pointer-events: none; }
+.room-play .meadow-game[data-room-role=host][data-blast-phase=ready][data-blast-count="0"] .meadow-status,
+.room-play .meadow-game[data-room-role=guest][data-sheep-state=in] .meadow-status { visibility: hidden; }
+.room-play :is(.room-action,.room-menu-button,.room-menu-panel .meadow-action,.room-menu-panel .meadow-reset) {
+  appearance: none; display: flex; align-items: center; gap: 8px; min-height: 46px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--hud-edge); border-radius: 11px; margin: 0; background: var(--hud-bg); color: var(--hud-text); text-decoration: none; box-shadow: 0 3px 12px #11191340; cursor: pointer; font: 650 13px/1.2 ui-sans-serif,system-ui,sans-serif; touch-action: manipulation;
+}
+.room-play :is(.room-action,.room-menu-button,.room-menu-panel button):focus-visible { outline: 3px solid #f4e197; outline-offset: 2px; }
+.room-play :is(.room-action,.room-menu-button,.room-menu-panel button):active { transform: translateY(1px); }
+.room-play :is(.room-action,.room-menu-panel button):disabled { opacity: .55; cursor: default; }
+.room-play .room-action[aria-pressed=true] { background: #d9edbb; color: #243620; border-color: #f3ffcc; }
+.room-play svg { width: 20px; height: 20px; flex-shrink: 0; }
+.room-play .room-menu { position: absolute; z-index: 4; top: var(--room-top); right: var(--room-right); }
+.room-play .room-menu-panel { position: absolute; top: calc(100% + 7px); right: 0; width: min(245px,calc(100vw - var(--room-left) - var(--room-right))); box-sizing: border-box; max-height: calc(100dvh - var(--room-top) - 68px); overflow-y: auto; overscroll-behavior: contain; padding: 6px; border-radius: 14px; border: 1px solid var(--hud-edge); box-shadow: 0 10px 22px #11191366; background: #202f24; }
+.room-play .room-menu-panel :is(button,.meadow-reset) { width: 100%; border: 0; border-radius: 8px; background: transparent; box-shadow: none; text-align: left; }
+.room-play .room-menu-panel button:hover:not(:disabled) { background: #f3ffcc18; }
+.room-play .room-menu-panel .meadow-actions { margin: 0; }
+.room-play .room-menu-panel .room-menu-divider { height: 1px; margin: 4px 3px; background: var(--hud-edge); }
+.room-play .room-menu-panel .room-danger { color: #ffbea8; }
+.room-play .room-joystick { grid-area: stick; justify-self: center; position: relative; width: var(--stick-size); height: var(--stick-size); box-sizing: border-box; border-radius: 50%; border: 2px solid #f5ffe8a3; background: #14251f9e; box-shadow: inset 0 0 0 7px #ffffe010, 0 4px 15px #10191344; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.room-play .room-joystick[data-dragging] { cursor: grabbing; }
+.room-play .room-joystick[aria-disabled=true] { opacity: .5; cursor: default; }
+.room-play .room-joystick::before { content: ''; position: absolute; inset: 16%; border-radius: 50%; border: 1px solid #ffffdb44; }
+.room-play .room-joystick::after { content: ''; position: absolute; top: 7px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border: 4px solid transparent; border-top: 0; border-bottom-color: #eff8daa3; }
+.room-play .room-stick-thumb { position: absolute; inset: 30%; border-radius: 50%; border: 2px solid #f5ffe5; background: #dbeac7; box-shadow: 0 2px 6px #10191380; pointer-events: none; }
+.room-play .room-motions { position: absolute; z-index: 3; inset-inline: var(--room-inline); bottom: var(--room-bottom); display: grid; grid-template: "graze stick lie" / minmax(0, 1fr) var(--stick-size) minmax(0, 1fr); align-items: center; gap: clamp(6px, 2vw, 16px); margin: 0; pointer-events: none; }
+.room-play .room-motions > * { pointer-events: auto; }
+.room-play .room-motions .room-action { justify-content: center; width: min(112px, 100%); text-align: center; gap: 4px; padding: 6px; }
+.room-play .room-motions [data-motion=graze] { grid-area: graze; justify-self: start; }
+.room-play .room-motions [data-motion=lie] { grid-area: lie; justify-self: end; }
+.room-play .room-motions kbd { display: none; }
+.room-play .creeper-results { position: absolute; left: 50%; bottom: calc(var(--room-bottom) + var(--stick-size) + 8px); transform: translateX(-50%); justify-content: center; gap: 3px; margin: 0; pointer-events: none; }
+.room-play .creeper-results > span { display: none; }
+.room-play .creeper-results > div { color: var(--hud-text); background: var(--hud-bg); padding: 3px 5px; border: 1px solid var(--hud-edge); font-size: 10px; }
+.room-play.room-desktop main { background: #d9decf; display: grid; place-items: center; }
+.room-play.room-desktop .meadow-game { width: min(1180px, 100%); height: min(850px, 88dvh); }
+.room-play.room-desktop .meadow-game .meadow-view { border-radius: 12px; box-shadow: 0 8px 32px #15221744; }
+.room-play .room-dialog { background: #fffcf3; }
+.room-play .room-dialog .room-dialog-primary { color: #fff8ea; background: #81361f; border-color: #642510; }
+@media(max-height: 450px) and (orientation: landscape) {
+  .room-play { --stick-size: clamp(68px, 25dvh, 98px); }
+  .room-play .room-dialog { max-height: 84dvh; overflow: auto; }
+}
+@media (max-width: 360px) {
+  .room-play .room-motions .room-action { flex-direction: column; }
+}
+/* The game is a touch surface, not a document. The invite field still allows manual copy. */
+.room-play { touch-action: none; }
+.room-play, .room-play * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.room-play #room-link { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; font-size: 16px; }
+.room-play .room-menu-panel, .room-play .room-dialog { touch-action: pan-y; }
+.room-play .meadow-game[data-blast-count="0"] .creeper-results { visibility: hidden; }
+.room-play { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+/* The Creeper hunts, while disguised guests get the two animal actions. */
+.room-play .room-controls [data-room-character] {
+  background: var(--hud-bg); color: #e6f7c9; border: 1px solid var(--hud-edge);
+  padding: 5px 9px; border-radius: 8px; font: 700 13px/1.35 ui-sans-serif,system-ui,sans-serif;
+}
+.room-play .room-motions [data-blast] {
+  grid-area: lie; justify-self: end; color: #fff2dd; background: #73351eeb;
+  border-color: #f2be8eab;
+}
+.room-play .room-motions [hidden] { display: none; }
+.room-play .meadow-game[data-round-won=true] .meadow-status {
+  visibility: visible; color: #fff1cb; border-color: #f0cd76a8; font-weight: 700;
+}
+.room-play .meadow-game[data-room-role=host][data-blast-phase=ready] :is(.meadow-status,.creeper-results) { visibility: hidden; }
