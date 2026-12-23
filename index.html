@@ -23,7 +23,8 @@
     <p class="eyebrow">Multiplayer prototype</p>
     <h1>Who's Who?</h1>
     <p class="intro">Start a room as the creeper. Friends scan one QR to join as sheep in the hills.</p>
-    <form action="./castle-hill/" method="get">
+    <!-- Give updated play builds a fresh HTML path so a cached game cannot open here. -->
+    <form action="./castle-hill/play-v3.html" method="get">
       <input type="hidden" name="mode" value="room">
       <button class="primary" type="submit" name="start" value="1">Start game <span aria-hidden="true">→</span></button>
     </form>
